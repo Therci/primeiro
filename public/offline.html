@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline - Agenda Interna</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        .container {
+            text-align: center;
+            padding: 2rem;
+            max-width: 400px;
+        }
+        .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        p {
+            opacity: 0.9;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+        .button {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            margin: 0.5rem;
+        }
+        .button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        .status {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .online {
+            color: #4ade80;
+        }
+        .offline {
+            color: #f87171;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">📱</div>
+        <h1>Agenda Interna - Modo Offline</h1>
+        <p>
+            Você está offline, mas o app continua funcionando! 
+            Os dados em cache estão disponíveis.
+        </p>
+        
+        <button class="button" onclick="window.location.reload()">
+            🔄 Tentar Reconectar
+        </button>
+        
+        <button class="button" onclick="goToApp()">
+            📅 Abrir App
+        </button>
+        
+        <div class="status">
+            <div>Status: <span id="status" class="offline">Offline</span></div>
+            <div>Service Worker: <span id="sw-status">Verificando...</span></div>
+        </div>
+    </div>
+
+    <script>
+        function goToApp() {
+            window.location.href = '/'
+        }
+        
+        function updateStatus() {
+            const statusEl = document.getElementById('status')
+            const swStatusEl = document.getElementById('sw-status')
+            
+            if (navigator.onLine) {
+                statusEl.textContent = 'Online'
+                statusEl.className = 'online'
+                setTimeout(() => window.location.reload(), 1000)
+            } else {
+                statusEl.textContent = 'Offline'
+                statusEl.className = 'offline'
+            }
+            
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.ready.then(() => {
+                    swStatusEl.textContent = 'Ativo ✅'
+                }).catch(() => {
+                    swStatusEl.textContent = 'Erro ❌'
+                })
+            } else {
+                swStatusEl.textContent = 'Não suportado'
+            }
+        }
+        
+        // Verificar status inicial
+        updateStatus()
+        
+        // Verificar conectividade
+        window.addEventListener('online', updateStatus)
+        window.addEventListener('offline', updateStatus)
+        
+        // Verificar a cada 5 segundos
+        setInterval(updateStatus, 5000)
+    </script>
+</body>
+</html>
